@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "auto-clicker",
+	"version": "${version}",
+	"name": "Auto Clicker",
+	"description": "Client-side autoclicker firing OS-level mouse events on dedicated threads for precise per-tick timing.",
+	"authors": [
+		"Joe Molloy"
+	],
+	"license": "MIT",
+	"icon": "assets/auto-clicker/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"jmolloy.autoclicker.client.AutoClickerClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

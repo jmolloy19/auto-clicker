@@ -1,0 +1,22 @@
+{
+  "key.category.jmolloy.autoclicker.keybinding-title": "Auto Clicker",
+  "keybinding.jmolloy.autoclicker.open-config": "Open Auto Clicker Config",
+  "keybinding.jmolloy.autoclicker.toggle": "Toggle Auto Clicker",
+
+  "jmolloy.autoclicker.hud.active": "Autoclicker Active",
+
+  "jmolloy.autoclicker.config.title": "Auto Clicker Settings",
+
+  "jmolloy.autoclicker.config.left.enabled": "Left Click",
+  "jmolloy.autoclicker.config.left.interval": "Left Interval (ticks)",
+  "jmolloy.autoclicker.config.left.mob_in_sight": "Left Mob-In-Sight Only",
+  "jmolloy.autoclicker.config.left.respect_cooldown": "Respect Attack Cooldown",
+
+  "jmolloy.autoclicker.config.right.enabled": "Right Click",
+  "jmolloy.autoclicker.config.right.interval": "Right Interval (ticks)",
+
+  "jmolloy.autoclicker.on": "ON",
+  "jmolloy.autoclicker.off": "OFF",
+  "jmolloy.autoclicker.yes": "YES",
+  "jmolloy.autoclicker.no": "NO"
+}
