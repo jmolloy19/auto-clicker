@@ -62,6 +62,7 @@ public class AutoClickerConfigScreen extends Screen {
                 .build());
         cur += 24;
 
+        boolean leftIntervalEditable = config.leftEnabled && !config.holdLeft;
         leftLabelX = x;
         leftLabelY = cur;
         cur += 11;
@@ -78,12 +79,31 @@ public class AutoClickerConfigScreen extends Screen {
             } catch (NumberFormatException ignored) {
             }
         });
-        leftIntervalBox.setEditable(config.leftEnabled && !config.leftMobInSightOnly);
+        leftIntervalBox.setEditable(leftIntervalEditable);
         addRenderableWidget(leftIntervalBox);
         cur += 24;
 
+        Checkbox holdLeftBox = Checkbox.builder(
+                styled("jmolloy.autoclicker.config.left.hold", config.leftEnabled),
+                this.font)
+                .pos(x, cur)
+                .selected(config.holdLeft)
+                .onValueChange((cb, value) -> {
+                    config.holdLeft = value;
+                    if (value) {
+                        config.leftMobInSightOnly = false;
+                        config.leftRespectAttackCooldown = false;
+                    }
+                    rebuildWidgets();
+                })
+                .build();
+        holdLeftBox.active = config.leftEnabled;
+        addRenderableWidget(holdLeftBox);
+        cur += 24;
+
+        boolean mobInSightActive = config.leftEnabled && !config.holdLeft;
         Checkbox mobInSight = Checkbox.builder(
-                styled("jmolloy.autoclicker.config.left.mob_in_sight", config.leftEnabled),
+                styled("jmolloy.autoclicker.config.left.mob_in_sight", mobInSightActive),
                 this.font)
                 .pos(x, cur)
                 .selected(config.leftMobInSightOnly)
@@ -95,19 +115,19 @@ public class AutoClickerConfigScreen extends Screen {
                     rebuildWidgets();
                 })
                 .build();
-        mobInSight.active = config.leftEnabled;
+        mobInSight.active = mobInSightActive;
         addRenderableWidget(mobInSight);
         cur += 24;
 
+        boolean respectCooldownActive = mobInSightActive && config.leftMobInSightOnly;
         Checkbox respectCooldown = Checkbox.builder(
-                styled("jmolloy.autoclicker.config.left.respect_cooldown",
-                        config.leftEnabled && config.leftMobInSightOnly),
+                styled("jmolloy.autoclicker.config.left.respect_cooldown", respectCooldownActive),
                 this.font)
                 .pos(x, cur)
                 .selected(config.leftRespectAttackCooldown)
                 .onValueChange((cb, value) -> config.leftRespectAttackCooldown = value)
                 .build();
-        respectCooldown.active = config.leftEnabled && config.leftMobInSightOnly;
+        respectCooldown.active = respectCooldownActive;
         addRenderableWidget(respectCooldown);
     }
 
@@ -126,6 +146,7 @@ public class AutoClickerConfigScreen extends Screen {
                 .build());
         cur += 24;
 
+        boolean rightIntervalEditable = config.rightEnabled && !config.holdRight;
         rightLabelX = x;
         rightLabelY = cur;
         cur += 11;
@@ -142,19 +163,35 @@ public class AutoClickerConfigScreen extends Screen {
             } catch (NumberFormatException ignored) {
             }
         });
-        rightIntervalBox.setEditable(config.rightEnabled);
+        rightIntervalBox.setEditable(rightIntervalEditable);
         addRenderableWidget(rightIntervalBox);
+        cur += 24;
+
+        Checkbox holdRightBox = Checkbox.builder(
+                styled("jmolloy.autoclicker.config.right.hold", config.rightEnabled),
+                this.font)
+                .pos(x, cur)
+                .selected(config.holdRight)
+                .onValueChange((cb, value) -> {
+                    config.holdRight = value;
+                    rebuildWidgets();
+                })
+                .build();
+        holdRightBox.active = config.rightEnabled;
+        addRenderableWidget(holdRightBox);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+        boolean leftIntervalActive = config.leftEnabled && !config.holdLeft;
+        boolean rightIntervalActive = config.rightEnabled && !config.holdRight;
         extractor.text(this.font,
                 Component.translatable("jmolloy.autoclicker.config.left.interval"),
-                leftLabelX, leftLabelY, config.leftEnabled ? COLOR_ENABLED : COLOR_DISABLED);
+                leftLabelX, leftLabelY, leftIntervalActive ? COLOR_ENABLED : COLOR_DISABLED);
         extractor.text(this.font,
                 Component.translatable("jmolloy.autoclicker.config.right.interval"),
-                rightLabelX, rightLabelY, config.rightEnabled ? COLOR_ENABLED : COLOR_DISABLED);
+                rightLabelX, rightLabelY, rightIntervalActive ? COLOR_ENABLED : COLOR_DISABLED);
     }
 
     private static MutableComponent styled(String translationKey, boolean enabled) {

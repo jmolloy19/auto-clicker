@@ -9,11 +9,13 @@
 
   "jmolloy.autoclicker.config.left.enabled": "Left Click",
   "jmolloy.autoclicker.config.left.interval": "Left Interval (ticks)",
+  "jmolloy.autoclicker.config.left.hold": "Hold Left",
   "jmolloy.autoclicker.config.left.mob_in_sight": "Left Mob-In-Sight Only",
   "jmolloy.autoclicker.config.left.respect_cooldown": "Respect Attack Cooldown",
 
   "jmolloy.autoclicker.config.right.enabled": "Right Click",
   "jmolloy.autoclicker.config.right.interval": "Right Interval (ticks)",
+  "jmolloy.autoclicker.config.right.hold": "Hold Right",
 
   "jmolloy.autoclicker.on": "ON",
   "jmolloy.autoclicker.off": "OFF",

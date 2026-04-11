@@ -27,4 +27,20 @@ public final class NativeClicker {
         User32.INSTANCE.mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0);
         User32.INSTANCE.mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0);
     }
+
+    public static void leftDown() {
+        User32.INSTANCE.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
+    }
+
+    public static void leftUp() {
+        User32.INSTANCE.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
+    }
+
+    public static void rightDown() {
+        User32.INSTANCE.mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0);
+    }
+
+    public static void rightUp() {
+        User32.INSTANCE.mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0);
+    }
 }

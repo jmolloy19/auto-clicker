@@ -23,6 +23,8 @@ public class AutoClickerClient implements ClientModInitializer {
     private static long currentMcTick = 0L;
     private static long lastLeftFireTick = Long.MIN_VALUE / 2;
     private static long lastRightFireTick = Long.MIN_VALUE / 2;
+    private static boolean leftHeld = false;
+    private static boolean rightHeld = false;
 
     private static final KeyMapping.Category KEYBIND_CATEGORY = KeyMapping.Category
             .register(Identifier.fromNamespaceAndPath(MOD_ID, "keybinding-title"));
@@ -33,7 +35,11 @@ public class AutoClickerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        Runtime.getRuntime().addShutdownHook(new Thread(CONFIG::save, "clicker-shutdown"));
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            if (leftHeld) NativeClicker.leftUp();
+            if (rightHeld) NativeClicker.rightUp();
+            CONFIG.save();
+        }, "clicker-shutdown"));
 
         KeyMapping hotOpen = KeyMappingHelper.registerKeyMapping(OPEN_CONFIG);
         KeyMapping hotToggle = KeyMappingHelper.registerKeyMapping(TOGGLE);
@@ -64,17 +70,33 @@ public class AutoClickerClient implements ClientModInitializer {
     }
 
     private static void scheduleClicks(Minecraft mc) {
-        if (!CONFIG.active || mc.player == null || mc.screen != null) {
+        boolean canAct = CONFIG.active && mc.player != null && mc.screen == null;
+
+        boolean wantLeftHeld = canAct && CONFIG.leftEnabled && CONFIG.holdLeft;
+        boolean wantRightHeld = canAct && CONFIG.rightEnabled && CONFIG.holdRight;
+
+        if (wantLeftHeld != leftHeld) {
+            if (wantLeftHeld) NativeClicker.leftDown();
+            else NativeClicker.leftUp();
+            leftHeld = wantLeftHeld;
+        }
+        if (wantRightHeld != rightHeld) {
+            if (wantRightHeld) NativeClicker.rightDown();
+            else NativeClicker.rightUp();
+            rightHeld = wantRightHeld;
+        }
+
+        if (!canAct) {
             return;
         }
 
         long leftIntervalTicks = Math.max(1L, CONFIG.leftIntervalMs / 50L);
         long rightIntervalTicks = Math.max(1L, CONFIG.rightIntervalMs / 50L);
 
-        boolean leftDue = CONFIG.leftEnabled
+        boolean leftDue = CONFIG.leftEnabled && !CONFIG.holdLeft
                 && (currentMcTick - lastLeftFireTick) >= leftIntervalTicks
                 && canLeftClick(mc);
-        boolean rightDue = CONFIG.rightEnabled
+        boolean rightDue = CONFIG.rightEnabled && !CONFIG.holdRight
                 && (currentMcTick - lastRightFireTick) >= rightIntervalTicks;
 
         if (leftDue && rightDue) {
