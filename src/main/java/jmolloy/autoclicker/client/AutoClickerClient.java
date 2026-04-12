@@ -20,6 +20,8 @@ public class AutoClickerClient implements ClientModInitializer {
     public static final String MOD_ID = "jmolloy.autoclicker";
     public static final ClickerConfig CONFIG = ClickerConfig.load();
 
+    private static final Clicker clicker = new Clicker();
+
     private static long currentMcTick = 0L;
     private static long lastLeftFireTick = Long.MIN_VALUE / 2;
     private static long lastRightFireTick = Long.MIN_VALUE / 2;
@@ -36,8 +38,8 @@ public class AutoClickerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            if (leftHeld) NativeClicker.leftUp();
-            if (rightHeld) NativeClicker.rightUp();
+            if (leftHeld) clicker.leftUp();
+            if (rightHeld) clicker.rightUp();
             CONFIG.save();
         }, "clicker-shutdown"));
 
@@ -76,13 +78,13 @@ public class AutoClickerClient implements ClientModInitializer {
         boolean wantRightHeld = canAct && CONFIG.rightEnabled && CONFIG.holdRight;
 
         if (wantLeftHeld != leftHeld) {
-            if (wantLeftHeld) NativeClicker.leftDown();
-            else NativeClicker.leftUp();
+            if (wantLeftHeld) clicker.leftDown();
+            else clicker.leftUp();
             leftHeld = wantLeftHeld;
         }
         if (wantRightHeld != rightHeld) {
-            if (wantRightHeld) NativeClicker.rightDown();
-            else NativeClicker.rightUp();
+            if (wantRightHeld) clicker.rightDown();
+            else clicker.rightUp();
             rightHeld = wantRightHeld;
         }
 
@@ -103,23 +105,23 @@ public class AutoClickerClient implements ClientModInitializer {
             long leftStarved = currentMcTick - lastLeftFireTick;
             long rightStarved = currentMcTick - lastRightFireTick;
             if (leftStarved >= rightStarved) {
-                NativeClicker.leftClick();
+                clicker.leftClick();
                 lastLeftFireTick = currentMcTick;
             } else {
-                NativeClicker.rightClick();
+                clicker.rightClick();
                 lastRightFireTick = currentMcTick;
             }
         } else if (leftDue) {
-            NativeClicker.leftClick();
+            clicker.leftClick();
             lastLeftFireTick = currentMcTick;
         } else if (rightDue) {
-            NativeClicker.rightClick();
+            clicker.rightClick();
             lastRightFireTick = currentMcTick;
         }
     }
 
     private static boolean canLeftClick(Minecraft mc) {
-        if (!CONFIG.leftMobInSightOnly) {
+        if (!CONFIG.mobMode) {
             return true;
         }
         if (!(mc.hitResult instanceof EntityHitResult ehr) || !(ehr.getEntity() instanceof Mob)) {

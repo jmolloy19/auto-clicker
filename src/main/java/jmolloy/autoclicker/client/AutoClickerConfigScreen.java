@@ -1,14 +1,22 @@
 package jmolloy.autoclicker.client;
 
+import java.time.Duration;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 
 public class AutoClickerConfigScreen extends Screen {
     private static final long MS_PER_TICK = 50L;
@@ -50,19 +58,13 @@ public class AutoClickerConfigScreen extends Screen {
     private void addLeftColumn(int x, int y, int w) {
         int cur = y;
 
-        addRenderableWidget(Checkbox.builder(
-                Component.translatable("jmolloy.autoclicker.config.left.enabled"),
-                this.font)
-                .pos(x, cur)
-                .selected(config.leftEnabled)
-                .onValueChange((cb, value) -> {
-                    config.leftEnabled = value;
-                    rebuildWidgets();
-                })
-                .build());
+        addRenderableWidget(Button.builder(toggleMessage("Left Click", config.leftEnabled), b -> {
+            config.leftEnabled = !config.leftEnabled;
+            rebuildWidgets();
+        }).bounds(x, cur, w, 20).build());
         cur += 24;
 
-        boolean leftIntervalEditable = config.leftEnabled && !config.holdLeft;
+        boolean leftIntervalEditable = config.leftEnabled && !config.holdLeft && !config.mobMode;
         leftLabelX = x;
         leftLabelY = cur;
         cur += 11;
@@ -80,7 +82,19 @@ public class AutoClickerConfigScreen extends Screen {
             }
         });
         leftIntervalBox.setEditable(leftIntervalEditable);
+        if (!leftIntervalEditable) {
+            String msg = !config.leftEnabled ? "§eLeft Click§r is disabled."
+                    : config.holdLeft ? "Disabled because §eHold Left§r is on."
+                    : config.mobMode ? "Disabled because §eMob Mode§r is on."
+                    : null;
+            if (msg != null) {
+                leftIntervalBox.setTooltip(Tooltip.create(Component.literal(msg)));
+            }
+        }
         addRenderableWidget(leftIntervalBox);
+        addHelpIconAfterLabel(leftLabelX, leftLabelY,
+                "jmolloy.autoclicker.config.left.interval",
+                "jmolloy.autoclicker.config.left.interval.tooltip");
         cur += 24;
 
         Checkbox holdLeftBox = Checkbox.builder(
@@ -91,59 +105,69 @@ public class AutoClickerConfigScreen extends Screen {
                 .onValueChange((cb, value) -> {
                     config.holdLeft = value;
                     if (value) {
-                        config.leftMobInSightOnly = false;
+                        config.mobMode = false;
                         config.leftRespectAttackCooldown = false;
                     }
                     rebuildWidgets();
                 })
                 .build();
         holdLeftBox.active = config.leftEnabled;
+        if (!config.leftEnabled) {
+            holdLeftBox.setTooltip(Tooltip.create(Component.literal("§eLeft Click§r is disabled.")));
+        }
         addRenderableWidget(holdLeftBox);
+        addHelpIconAfterWidget(holdLeftBox, "jmolloy.autoclicker.config.left.hold.tooltip");
         cur += 24;
 
-        boolean mobInSightActive = config.leftEnabled && !config.holdLeft;
-        Checkbox mobInSight = Checkbox.builder(
-                styled("jmolloy.autoclicker.config.left.mob_in_sight", mobInSightActive),
+        Checkbox mobModeBox = Checkbox.builder(
+                styled("jmolloy.autoclicker.config.left.mob_mode", config.leftEnabled),
                 this.font)
                 .pos(x, cur)
-                .selected(config.leftMobInSightOnly)
+                .selected(config.mobMode)
                 .onValueChange((cb, value) -> {
-                    config.leftMobInSightOnly = value;
-                    if (!value) {
+                    config.mobMode = value;
+                    if (value) {
+                        config.holdLeft = false;
+                    } else {
                         config.leftRespectAttackCooldown = false;
                     }
                     rebuildWidgets();
                 })
                 .build();
-        mobInSight.active = mobInSightActive;
-        addRenderableWidget(mobInSight);
+        mobModeBox.active = config.leftEnabled;
+        if (!config.leftEnabled) {
+            mobModeBox.setTooltip(Tooltip.create(Component.literal("§eLeft Click§r is disabled.")));
+        }
+        addRenderableWidget(mobModeBox);
+        addHelpIconAfterWidget(mobModeBox, "jmolloy.autoclicker.config.left.mob_mode.tooltip");
         cur += 24;
 
-        boolean respectCooldownActive = mobInSightActive && config.leftMobInSightOnly;
-        Checkbox respectCooldown = Checkbox.builder(
+        boolean respectCooldownActive = config.leftEnabled && config.mobMode;
+        Checkbox respectCooldownBox = Checkbox.builder(
                 styled("jmolloy.autoclicker.config.left.respect_cooldown", respectCooldownActive),
                 this.font)
                 .pos(x, cur)
                 .selected(config.leftRespectAttackCooldown)
                 .onValueChange((cb, value) -> config.leftRespectAttackCooldown = value)
                 .build();
-        respectCooldown.active = respectCooldownActive;
-        addRenderableWidget(respectCooldown);
+        respectCooldownBox.active = respectCooldownActive;
+        if (!respectCooldownActive) {
+            String msg = !config.leftEnabled ? "§eLeft Click§r is disabled."
+                    : "Disabled because §eMob Mode§r is off.";
+            respectCooldownBox.setTooltip(Tooltip.create(Component.literal(msg)));
+        }
+        addRenderableWidget(respectCooldownBox);
+        addHelpIconAfterWidget(respectCooldownBox,
+                "jmolloy.autoclicker.config.left.respect_cooldown.tooltip");
     }
 
     private void addRightColumn(int x, int y, int w) {
         int cur = y;
 
-        addRenderableWidget(Checkbox.builder(
-                Component.translatable("jmolloy.autoclicker.config.right.enabled"),
-                this.font)
-                .pos(x, cur)
-                .selected(config.rightEnabled)
-                .onValueChange((cb, value) -> {
-                    config.rightEnabled = value;
-                    rebuildWidgets();
-                })
-                .build());
+        addRenderableWidget(Button.builder(toggleMessage("Right Click", config.rightEnabled), b -> {
+            config.rightEnabled = !config.rightEnabled;
+            rebuildWidgets();
+        }).bounds(x, cur, w, 20).build());
         cur += 24;
 
         boolean rightIntervalEditable = config.rightEnabled && !config.holdRight;
@@ -164,7 +188,18 @@ public class AutoClickerConfigScreen extends Screen {
             }
         });
         rightIntervalBox.setEditable(rightIntervalEditable);
+        if (!rightIntervalEditable) {
+            String msg = !config.rightEnabled ? "§eRight Click§r is disabled."
+                    : config.holdRight ? "Disabled because §eHold Right§r is on."
+                    : null;
+            if (msg != null) {
+                rightIntervalBox.setTooltip(Tooltip.create(Component.literal(msg)));
+            }
+        }
         addRenderableWidget(rightIntervalBox);
+        addHelpIconAfterLabel(rightLabelX, rightLabelY,
+                "jmolloy.autoclicker.config.right.interval",
+                "jmolloy.autoclicker.config.right.interval.tooltip");
         cur += 24;
 
         Checkbox holdRightBox = Checkbox.builder(
@@ -178,13 +213,35 @@ public class AutoClickerConfigScreen extends Screen {
                 })
                 .build();
         holdRightBox.active = config.rightEnabled;
+        if (!config.rightEnabled) {
+            holdRightBox.setTooltip(Tooltip.create(Component.literal("§eRight Click§r is disabled.")));
+        }
         addRenderableWidget(holdRightBox);
+        addHelpIconAfterWidget(holdRightBox, "jmolloy.autoclicker.config.right.hold.tooltip");
+    }
+
+    private void addHelpIconAfterLabel(int labelX, int labelY, String labelKey, String tooltipKey) {
+        int labelWidth = this.font.width(Component.translatable(labelKey));
+        int textBottom = labelY + this.font.lineHeight - 1;
+        int iconY = textBottom - HelpIcon.SIZE + 1;
+        HelpIcon icon = new HelpIcon(labelX + labelWidth + 3, iconY,
+                Component.translatable(tooltipKey));
+        addRenderableWidget(icon);
+    }
+
+    private void addHelpIconAfterWidget(net.minecraft.client.gui.components.AbstractWidget widget,
+            String tooltipKey) {
+        int iconX = widget.getX() + widget.getWidth() + 4;
+        int textBottom = widget.getY() + (widget.getHeight() + this.font.lineHeight) / 2 - 1;
+        int iconY = textBottom - HelpIcon.SIZE + 1;
+        HelpIcon icon = new HelpIcon(iconX, iconY, Component.translatable(tooltipKey));
+        addRenderableWidget(icon);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(extractor, mouseX, mouseY, partialTick);
-        boolean leftIntervalActive = config.leftEnabled && !config.holdLeft;
+        boolean leftIntervalActive = config.leftEnabled && !config.holdLeft && !config.mobMode;
         boolean rightIntervalActive = config.rightEnabled && !config.holdRight;
         extractor.text(this.font,
                 Component.translatable("jmolloy.autoclicker.config.left.interval"),
@@ -199,9 +256,48 @@ public class AutoClickerConfigScreen extends Screen {
         return enabled ? c : c.withStyle(ChatFormatting.GRAY);
     }
 
+    private static Component toggleMessage(String label, boolean enabled) {
+        MutableComponent state = enabled
+                ? Component.literal("Enabled").withStyle(ChatFormatting.GREEN)
+                : Component.literal("Disabled").withStyle(ChatFormatting.RED);
+        return Component.literal(label + ": ").append(state);
+    }
+
     @Override
     public void onClose() {
         config.save();
         this.minecraft.setScreen(parent);
+    }
+
+    private static class HelpIcon extends AbstractButton {
+        static final int SIZE = 9;
+        private static final int TEX_SIZE = 9;
+        private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
+                "auto-clicker", "textures/gui/help_icon.png");
+
+        HelpIcon(int x, int y, Component tooltipText) {
+            super(x, y, SIZE, SIZE, Component.empty());
+            setTooltip(Tooltip.create(tooltipText));
+            setTooltipDelay(Duration.ofMillis(250));
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY,
+                float partialTick) {
+            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+                    getX(), getY(), 0f, 0f, SIZE, SIZE, TEX_SIZE, TEX_SIZE, TEX_SIZE, TEX_SIZE);
+        }
+
+        @Override
+        protected void handleCursor(GuiGraphicsExtractor extractor) {
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput out) {
+        }
     }
 }

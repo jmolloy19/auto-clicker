@@ -3,7 +3,7 @@
 	"id": "auto-clicker",
 	"version": "${version}",
 	"name": "Auto Clicker",
-	"description": "Client-side autoclicker firing OS-level mouse events on dedicated threads for precise per-tick timing.",
+	"description": "Client-side autoclicker that synthesizes in-game left and right clicks.",
 	"authors": [
 		"Joe Molloy"
 	],

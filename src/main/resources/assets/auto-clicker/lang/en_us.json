@@ -9,13 +9,19 @@
 
   "jmolloy.autoclicker.config.left.enabled": "Left Click",
   "jmolloy.autoclicker.config.left.interval": "Left Interval (ticks)",
+  "jmolloy.autoclicker.config.left.interval.tooltip": "Number of game ticks between each left click. 1 tick = 50ms.",
   "jmolloy.autoclicker.config.left.hold": "Hold Left",
-  "jmolloy.autoclicker.config.left.mob_in_sight": "Left Mob-In-Sight Only",
+  "jmolloy.autoclicker.config.left.hold.tooltip": "Hold the left mouse button down continuously instead of clicking at the interval specified by §eLeft Interval (ticks)§r.",
+  "jmolloy.autoclicker.config.left.mob_mode": "Mob Mode",
+  "jmolloy.autoclicker.config.left.mob_mode.tooltip": "Only left click when the crosshair is on a mob within attack range.",
   "jmolloy.autoclicker.config.left.respect_cooldown": "Respect Attack Cooldown",
+  "jmolloy.autoclicker.config.left.respect_cooldown.tooltip": "Wait for the attack cooldown to fully charge before each left click when using §eMob Mode§r.",
 
   "jmolloy.autoclicker.config.right.enabled": "Right Click",
   "jmolloy.autoclicker.config.right.interval": "Right Interval (ticks)",
+  "jmolloy.autoclicker.config.right.interval.tooltip": "Number of game ticks between each right click. 1 tick = 50ms.",
   "jmolloy.autoclicker.config.right.hold": "Hold Right",
+  "jmolloy.autoclicker.config.right.hold.tooltip": "Hold the right mouse button down continuously instead of clicking at the interval specified by §eRight Interval (ticks)§r.",
 
   "jmolloy.autoclicker.on": "ON",
   "jmolloy.autoclicker.off": "OFF",

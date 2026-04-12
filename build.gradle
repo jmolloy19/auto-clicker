@@ -25,10 +25,6 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	// JNA — used to bump Windows multimedia timer resolution via winmm.timeBeginPeriod
-	include(implementation("net.java.dev.jna:jna:${project.jna_version}"))
-	include(implementation("net.java.dev.jna:jna-platform:${project.jna_version}"))
 }
 
 processResources {

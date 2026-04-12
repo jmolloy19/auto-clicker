@@ -24,7 +24,7 @@ public class ClickerConfig {
     public volatile long leftIntervalMs = 50;
     public volatile long rightIntervalMs = 50;
 
-    public volatile boolean leftMobInSightOnly = false;
+    public volatile boolean mobMode = false;
     public volatile boolean leftRespectAttackCooldown = false;
 
     public volatile boolean holdLeft = false;
