@@ -96,7 +96,7 @@ public class AutoClickerClient implements ClientModInitializer {
         long rightIntervalTicks = Math.max(1L, CONFIG.rightIntervalMs / 50L);
 
         boolean leftDue = CONFIG.leftEnabled && !CONFIG.holdLeft
-                && (currentMcTick - lastLeftFireTick) >= leftIntervalTicks
+                && (CONFIG.mobMode || (currentMcTick - lastLeftFireTick) >= leftIntervalTicks)
                 && canLeftClick(mc);
         boolean rightDue = CONFIG.rightEnabled && !CONFIG.holdRight
                 && (currentMcTick - lastRightFireTick) >= rightIntervalTicks;
