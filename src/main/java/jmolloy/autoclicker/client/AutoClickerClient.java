@@ -49,7 +49,7 @@ public class AutoClickerClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             currentMcTick++;
             while (hotOpen.consumeClick()) {
-                client.setScreen(new AutoClickerConfigScreen(client.screen, CONFIG));
+                client.setScreenAndShow(new AutoClickerConfigScreen(client.gui.screen(), CONFIG));
             }
             while (hotToggle.consumeClick()) {
                 CONFIG.active = !CONFIG.active;
@@ -72,7 +72,7 @@ public class AutoClickerClient implements ClientModInitializer {
     }
 
     private static void scheduleClicks(Minecraft mc) {
-        boolean canAct = CONFIG.active && mc.player != null && mc.screen == null;
+        boolean canAct = CONFIG.active && mc.player != null && mc.gui.screen() == null;
 
         boolean wantLeftHeld = canAct && CONFIG.leftEnabled && CONFIG.holdLeft;
         boolean wantRightHeld = canAct && CONFIG.rightEnabled && CONFIG.holdRight;

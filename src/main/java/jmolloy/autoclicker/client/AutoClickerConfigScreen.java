@@ -266,7 +266,7 @@ public class AutoClickerConfigScreen extends Screen {
     @Override
     public void onClose() {
         config.save();
-        this.minecraft.setScreen(parent);
+        this.minecraft.setScreenAndShow(parent);
     }
 
     private static class HelpIcon extends AbstractButton {
