@@ -60,7 +60,7 @@ public class AutoClickerClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "active_overlay"),
-                (graphics, deltaTracker) -> {
+                graphics -> {
                     if (!CONFIG.active) return;
                     Minecraft mc = Minecraft.getInstance();
                     Component text = Component.translatable("jmolloy.autoclicker.hud.active")

@@ -4,6 +4,7 @@ import java.time.Duration;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -239,8 +239,8 @@ public class AutoClickerConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(extractor, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor extractor) {
+        super.extractRenderState(extractor);
         boolean leftIntervalActive = config.leftEnabled && !config.holdLeft && !config.mobMode;
         boolean rightIntervalActive = config.rightEnabled && !config.holdRight;
         extractor.text(this.font,
@@ -286,9 +286,8 @@ public class AutoClickerConfigScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor extractor, int mouseX, int mouseY,
-                float partialTick) {
-            extractor.blit(RenderPipelines.GUI_TEXTURED, TEXTURE,
+        protected void extractContents(GuiGraphicsExtractor extractor) {
+            extractor.blit(GuiPipeline.TEXTURED, TEXTURE,
                     getX(), getY(), 0f, 0f, SIZE, SIZE, TEX_SIZE, TEX_SIZE, TEX_SIZE, TEX_SIZE);
         }
 
