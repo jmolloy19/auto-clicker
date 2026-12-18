@@ -1,6 +1,6 @@
 package jmolloy.autoclicker.client;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -31,9 +31,9 @@ public class AutoClickerClient implements ClientModInitializer {
     private static final KeyMapping.Category KEYBIND_CATEGORY = KeyMapping.Category
             .register(Identifier.fromNamespaceAndPath(MOD_ID, "keybinding-title"));
     public static final KeyMapping OPEN_CONFIG = new KeyMapping("keybinding.jmolloy.autoclicker.open-config",
-            GLFW.GLFW_KEY_O, KEYBIND_CATEGORY);
+            InputConstants.KEY_O, KEYBIND_CATEGORY);
     public static final KeyMapping TOGGLE = new KeyMapping("keybinding.jmolloy.autoclicker.toggle",
-            GLFW.GLFW_KEY_P, KEYBIND_CATEGORY);
+            InputConstants.KEY_P, KEYBIND_CATEGORY);
 
     @Override
     public void onInitializeClient() {
