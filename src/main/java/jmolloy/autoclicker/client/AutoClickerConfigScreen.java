@@ -44,34 +44,13 @@ public class AutoClickerConfigScreen extends Screen {
         int gap = 10;
         int leftX = this.width / 2 - colW - gap / 2;
         int rightX = this.width / 2 + gap / 2;
-        int topY = 60;
+        int topY = 40;
 
-        addBackendButton(leftX, 32, colW * 2 + gap);
         addLeftColumn(leftX, topY, colW);
         addRightColumn(rightX, topY, colW);
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(this.width / 2 - 50, this.height - 30, 100, 20).build());
-    }
-
-    private void addBackendButton(int x, int y, int w) {
-        boolean useOs = config.backend == ClickBackend.OS;
-        Component osError = useOs ? AutoClickerClient.SCHEDULER.osError() : null;
-        Component backend = osError != null
-                ? Component.translatable("jmolloy.autoclicker.backend.os_unavailable").withStyle(ChatFormatting.RED)
-                : Component.translatable(config.backend.translationKey).withStyle(ChatFormatting.AQUA);
-
-        Button button = Button.builder(Component.translatable("jmolloy.autoclicker.config.backend", backend), b -> {
-            config.backend = useOs ? ClickBackend.IN_GAME : ClickBackend.OS;
-            if (config.backend == ClickBackend.OS) {
-                AutoClickerClient.SCHEDULER.retryOsClicks();
-            }
-            rebuildWidgets();
-        }).bounds(x, y, w, 20).build();
-        button.setTooltip(Tooltip.create(osError != null
-                ? Component.translatable("jmolloy.autoclicker.config.backend.unavailable.tooltip", osError)
-                : Component.translatable("jmolloy.autoclicker.config.backend.tooltip")));
-        addRenderableWidget(button);
     }
 
     private void addLeftColumn(int x, int y, int w) {

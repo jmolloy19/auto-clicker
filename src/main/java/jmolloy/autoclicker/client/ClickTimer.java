@@ -8,7 +8,7 @@ package jmolloy.autoclicker.client;
  * with a real clock: the rate is exact, isn't affected by ticks running slightly early or late, and lag doesn't cause a
  * burst of clicks afterwards.
  */
-final class InGameClickTimer {
+final class ClickTimer {
     private long now;
     /** When the next click is due. In the past if the button hasn't been clicking. */
     private long nextClick;

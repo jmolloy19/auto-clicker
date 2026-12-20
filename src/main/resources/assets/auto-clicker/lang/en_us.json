@@ -7,19 +7,6 @@
 
   "jmolloy.autoclicker.config.title": "Auto Clicker Settings",
 
-  "jmolloy.autoclicker.backend.in_game": "In-Game",
-  "jmolloy.autoclicker.backend.os": "OS-Level",
-  "jmolloy.autoclicker.backend.os_unavailable": "OS-Level (unavailable)",
-  "jmolloy.autoclicker.config.backend": "Click Method: %s",
-  "jmolloy.autoclicker.config.backend.tooltip": "§eIn-Game§r: triggers attack and use directly, without any mouse input. Keeps clicking in the background if you turn off pausing on lost focus (F3+P).\n\n§eOS-Level§r: sends real mouse clicks through your operating system. Only clicks while the game is focused, and needs attack and use to be bound to the left and right mouse buttons.",
-
-  "jmolloy.autoclicker.config.backend.unavailable.tooltip": "Using §eIn-Game§r clicks for now, because OS-Level clicks aren't available: %s\n\nSwitch away and back to try again.",
-  "jmolloy.autoclicker.os.fallback": "Auto Clicker is using In-Game clicks, because OS-Level clicks aren't available: %s",
-  "jmolloy.autoclicker.os.error.macos_permission": "macOS hasn't given Minecraft permission to control the mouse. Allow it under System Settings > Privacy & Security > Accessibility, then restart the game.",
-  "jmolloy.autoclicker.os.error.not_x11": "on Linux they only work when the game runs under X11, not Wayland.",
-  "jmolloy.autoclicker.os.error.no_xtest": "the X server doesn't support the XTest extension.",
-  "jmolloy.autoclicker.os.error.failed": "%s",
-
   "jmolloy.autoclicker.config.left.enabled": "Left Click",
   "jmolloy.autoclicker.config.left.interval": "Left Interval (ms)",
   "jmolloy.autoclicker.config.left.interval.tooltip": "Milliseconds between each left click. Minecraft handles clicks once per game tick (50 ms), so with a shorter interval it handles several at once.",

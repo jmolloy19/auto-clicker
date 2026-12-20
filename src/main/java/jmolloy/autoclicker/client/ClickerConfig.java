@@ -21,8 +21,6 @@ public class ClickerConfig {
 
     public transient volatile boolean active = false;
 
-    public volatile ClickBackend backend = ClickBackend.IN_GAME;
-
     public volatile boolean leftEnabled = true;
     public volatile boolean rightEnabled = true;
 
@@ -50,9 +48,6 @@ public class ClickerConfig {
     }
 
     private void sanitize() {
-        if (backend == null) {
-            backend = ClickBackend.IN_GAME;
-        }
         leftIntervalMs = Math.clamp(leftIntervalMs, MIN_INTERVAL_MS, MAX_INTERVAL_MS);
         rightIntervalMs = Math.clamp(rightIntervalMs, MIN_INTERVAL_MS, MAX_INTERVAL_MS);
     }
