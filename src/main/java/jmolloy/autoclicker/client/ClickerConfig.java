@@ -16,7 +16,12 @@ public class ClickerConfig {
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("auto-clicker.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    public static final long MIN_INTERVAL_MS = 1;
+    public static final long MAX_INTERVAL_MS = 99_999;
+
     public transient volatile boolean active = false;
+
+    public volatile ClickBackend backend = ClickBackend.IN_GAME;
 
     public volatile boolean leftEnabled = true;
     public volatile boolean rightEnabled = true;
@@ -35,12 +40,21 @@ public class ClickerConfig {
             try (Reader r = Files.newBufferedReader(PATH)) {
                 ClickerConfig loaded = GSON.fromJson(r, ClickerConfig.class);
                 if (loaded != null) {
+                    loaded.sanitize();
                     return loaded;
                 }
             } catch (IOException | JsonParseException ignored) {
             }
         }
         return new ClickerConfig();
+    }
+
+    private void sanitize() {
+        if (backend == null) {
+            backend = ClickBackend.IN_GAME;
+        }
+        leftIntervalMs = Math.clamp(leftIntervalMs, MIN_INTERVAL_MS, MAX_INTERVAL_MS);
+        rightIntervalMs = Math.clamp(rightIntervalMs, MIN_INTERVAL_MS, MAX_INTERVAL_MS);
     }
 
     public void save() {

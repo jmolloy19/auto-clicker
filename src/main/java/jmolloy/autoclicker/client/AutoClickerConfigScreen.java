@@ -19,9 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 
 public class AutoClickerConfigScreen extends Screen {
-    private static final long MS_PER_TICK = 50L;
-    private static final long MIN_INTERVAL_TICKS = 1L;
-    private static final long MAX_INTERVAL_TICKS = 1999L;
+    private static final int INTERVAL_DIGITS = Long.toString(ClickerConfig.MAX_INTERVAL_MS).length();
     private static final int COLOR_ENABLED = 0xFFFFFFFF;
     private static final int COLOR_DISABLED = 0xFFA0A0A0;
 
@@ -46,13 +44,34 @@ public class AutoClickerConfigScreen extends Screen {
         int gap = 10;
         int leftX = this.width / 2 - colW - gap / 2;
         int rightX = this.width / 2 + gap / 2;
-        int topY = 40;
+        int topY = 60;
 
+        addBackendButton(leftX, 32, colW * 2 + gap);
         addLeftColumn(leftX, topY, colW);
         addRightColumn(rightX, topY, colW);
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(this.width / 2 - 50, this.height - 30, 100, 20).build());
+    }
+
+    private void addBackendButton(int x, int y, int w) {
+        boolean useOs = config.backend == ClickBackend.OS;
+        Component osError = useOs ? AutoClickerClient.SCHEDULER.osError() : null;
+        Component backend = osError != null
+                ? Component.translatable("jmolloy.autoclicker.backend.os_unavailable").withStyle(ChatFormatting.RED)
+                : Component.translatable(config.backend.translationKey).withStyle(ChatFormatting.AQUA);
+
+        Button button = Button.builder(Component.translatable("jmolloy.autoclicker.config.backend", backend), b -> {
+            config.backend = useOs ? ClickBackend.IN_GAME : ClickBackend.OS;
+            if (config.backend == ClickBackend.OS) {
+                AutoClickerClient.SCHEDULER.retryOsClicks();
+            }
+            rebuildWidgets();
+        }).bounds(x, y, w, 20).build();
+        button.setTooltip(Tooltip.create(osError != null
+                ? Component.translatable("jmolloy.autoclicker.config.backend.unavailable.tooltip", osError)
+                : Component.translatable("jmolloy.autoclicker.config.backend.tooltip")));
+        addRenderableWidget(button);
     }
 
     private void addLeftColumn(int x, int y, int w) {
@@ -70,13 +89,13 @@ public class AutoClickerConfigScreen extends Screen {
         cur += 11;
         leftIntervalBox = new EditBox(this.font, x, cur, w, 20,
                 Component.translatable("jmolloy.autoclicker.config.left.interval"));
-        leftIntervalBox.setMaxLength(4);
-        leftIntervalBox.setValue(Long.toString(config.leftIntervalMs / MS_PER_TICK));
+        leftIntervalBox.setMaxLength(INTERVAL_DIGITS);
+        leftIntervalBox.setValue(Long.toString(config.leftIntervalMs));
         leftIntervalBox.setResponder(s -> {
             try {
                 long v = Long.parseLong(s);
-                if (v >= MIN_INTERVAL_TICKS && v <= MAX_INTERVAL_TICKS) {
-                    config.leftIntervalMs = v * MS_PER_TICK;
+                if (v >= ClickerConfig.MIN_INTERVAL_MS && v <= ClickerConfig.MAX_INTERVAL_MS) {
+                    config.leftIntervalMs = v;
                 }
             } catch (NumberFormatException ignored) {
             }
@@ -176,13 +195,13 @@ public class AutoClickerConfigScreen extends Screen {
         cur += 11;
         rightIntervalBox = new EditBox(this.font, x, cur, w, 20,
                 Component.translatable("jmolloy.autoclicker.config.right.interval"));
-        rightIntervalBox.setMaxLength(4);
-        rightIntervalBox.setValue(Long.toString(config.rightIntervalMs / MS_PER_TICK));
+        rightIntervalBox.setMaxLength(INTERVAL_DIGITS);
+        rightIntervalBox.setValue(Long.toString(config.rightIntervalMs));
         rightIntervalBox.setResponder(s -> {
             try {
                 long v = Long.parseLong(s);
-                if (v >= MIN_INTERVAL_TICKS && v <= MAX_INTERVAL_TICKS) {
-                    config.rightIntervalMs = v * MS_PER_TICK;
+                if (v >= ClickerConfig.MIN_INTERVAL_MS && v <= ClickerConfig.MAX_INTERVAL_MS) {
+                    config.rightIntervalMs = v;
                 }
             } catch (NumberFormatException ignored) {
             }

@@ -7,26 +7,21 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.EntityHitResult;
 
 @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
 public class AutoClickerClient implements ClientModInitializer {
     public static final String MOD_ID = "jmolloy.autoclicker";
     public static final ClickerConfig CONFIG = ClickerConfig.load();
 
-    private static final Clicker clicker = new Clicker();
-
-    private static long currentMcTick = 0L;
-    private static long lastLeftFireTick = Long.MIN_VALUE / 2;
-    private static long lastRightFireTick = Long.MIN_VALUE / 2;
-    private static boolean leftHeld = false;
-    private static boolean rightHeld = false;
+    static final ClickScheduler SCHEDULER = new ClickScheduler(CONFIG);
 
     private static final KeyMapping.Category KEYBIND_CATEGORY = KeyMapping.Category
             .register(Identifier.fromNamespaceAndPath(MOD_ID, "keybinding-title"));
@@ -38,24 +33,34 @@ public class AutoClickerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            if (leftHeld) clicker.leftUp();
-            if (rightHeld) clicker.rightUp();
-            CONFIG.save();
+            try {
+                SCHEDULER.shutDown();
+            } finally {
+                CONFIG.save();
+            }
         }, "clicker-shutdown"));
 
         KeyMapping hotOpen = KeyMappingHelper.registerKeyMapping(OPEN_CONFIG);
         KeyMapping hotToggle = KeyMappingHelper.registerKeyMapping(TOGGLE);
 
+        ClientTickEvents.START_CLIENT_TICK.register(client -> SCHEDULER.startTick());
+        ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
+            SCHEDULER.onAttackClicks(clicks);
+            return false;
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            currentMcTick++;
             while (hotOpen.consumeClick()) {
                 client.setScreenAndShow(new AutoClickerConfigScreen(client.gui.screen(), CONFIG));
             }
             while (hotToggle.consumeClick()) {
                 CONFIG.active = !CONFIG.active;
             }
-            scheduleClicks(client);
+            SCHEDULER.endTick(client);
         });
+
+        // Clicks sent just before a screen opened can arrive after it did. Don't let them press anything.
+        ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> ScreenMouseEvents.allowMouseClick(screen)
+                .register((s, event) -> !SCHEDULER.mayHaveClicksInFlight()));
 
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
@@ -71,65 +76,8 @@ public class AutoClickerClient implements ClientModInitializer {
                 });
     }
 
-    private static void scheduleClicks(Minecraft mc) {
-        boolean canAct = CONFIG.active && mc.player != null && mc.gui.screen() == null;
-
-        boolean wantLeftHeld = canAct && CONFIG.leftEnabled && CONFIG.holdLeft;
-        boolean wantRightHeld = canAct && CONFIG.rightEnabled && CONFIG.holdRight;
-
-        if (wantLeftHeld != leftHeld) {
-            if (wantLeftHeld) clicker.leftDown();
-            else clicker.leftUp();
-            leftHeld = wantLeftHeld;
-        }
-        if (wantRightHeld != rightHeld) {
-            if (wantRightHeld) clicker.rightDown();
-            else clicker.rightUp();
-            rightHeld = wantRightHeld;
-        }
-
-        if (!canAct) {
-            return;
-        }
-
-        long leftIntervalTicks = Math.max(1L, CONFIG.leftIntervalMs / 50L);
-        long rightIntervalTicks = Math.max(1L, CONFIG.rightIntervalMs / 50L);
-
-        boolean leftDue = CONFIG.leftEnabled && !CONFIG.holdLeft
-                && (CONFIG.mobMode || (currentMcTick - lastLeftFireTick) >= leftIntervalTicks)
-                && canLeftClick(mc);
-        boolean rightDue = CONFIG.rightEnabled && !CONFIG.holdRight
-                && (currentMcTick - lastRightFireTick) >= rightIntervalTicks;
-
-        if (leftDue && rightDue) {
-            long leftStarved = currentMcTick - lastLeftFireTick;
-            long rightStarved = currentMcTick - lastRightFireTick;
-            if (leftStarved >= rightStarved) {
-                clicker.leftClick();
-                lastLeftFireTick = currentMcTick;
-            } else {
-                clicker.rightClick();
-                lastRightFireTick = currentMcTick;
-            }
-        } else if (leftDue) {
-            clicker.leftClick();
-            lastLeftFireTick = currentMcTick;
-        } else if (rightDue) {
-            clicker.rightClick();
-            lastRightFireTick = currentMcTick;
-        }
-    }
-
-    private static boolean canLeftClick(Minecraft mc) {
-        if (!CONFIG.mobMode) {
-            return true;
-        }
-        if (!(mc.hitResult instanceof EntityHitResult ehr) || !(ehr.getEntity() instanceof Mob)) {
-            return false;
-        }
-        if (CONFIG.leftRespectAttackCooldown && mc.player.getAttackStrengthScale(0f) < 1.0f) {
-            return false;
-        }
-        return true;
+    /** Whether right clicks should be handled before left clicks. Called by the mixin. */
+    public static boolean shouldUseBeforeAttack() {
+        return SCHEDULER.shouldUseBeforeAttack(Minecraft.getInstance());
     }
 }
