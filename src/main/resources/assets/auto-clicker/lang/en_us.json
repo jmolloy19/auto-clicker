@@ -23,6 +23,9 @@
   "jmolloy.autoclicker.config.right.hold": "Hold Right",
   "jmolloy.autoclicker.config.right.hold.tooltip": "Hold the right mouse button down continuously instead of clicking at the interval specified by §eRight Interval (ms)§r.",
 
+  "jmolloy.autoclicker.config.update_aim": "Update Aim Every Click",
+  "jmolloy.autoclicker.config.update_aim.tooltip": "Check what the crosshair is on again before every click, so that several clicks in one game tick can build on each other, such as placing a block and then breaking it. When off, all clicks in the same tick go to the same target.",
+
   "jmolloy.autoclicker.on": "ON",
   "jmolloy.autoclicker.off": "OFF",
   "jmolloy.autoclicker.yes": "YES",

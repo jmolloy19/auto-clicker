@@ -33,6 +33,8 @@ public class ClickerConfig {
     public volatile boolean holdLeft = false;
     public volatile boolean holdRight = false;
 
+    public volatile boolean updateAimEveryClick = true;
+
     public static ClickerConfig load() {
         if (Files.exists(PATH)) {
             try (Reader r = Files.newBufferedReader(PATH)) {

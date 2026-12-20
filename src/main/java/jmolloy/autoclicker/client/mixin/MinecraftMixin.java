@@ -67,12 +67,12 @@ abstract class MinecraftMixin {
     }
 
     /**
-     * The game only works out what the player is aiming at once before it handles a tick's clicks. Do it again for every
-     * click, so that each one sees what the clicks before it changed, such as a block that was just placed.
+     * The game only works out what the player is aiming at once before it handles a tick's clicks. If enabled, do it
+     * again for every click, so that each one sees what the clicks before it changed, such as a block just placed.
      */
     @Unique
     private void autoclicker$updateAim() {
-        if (AutoClickerClient.CONFIG.active) {
+        if (AutoClickerClient.CONFIG.active && AutoClickerClient.CONFIG.updateAimEveryClick) {
             pick(1f);
         }
     }

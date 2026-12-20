@@ -48,6 +48,7 @@ public class AutoClickerConfigScreen extends Screen {
 
         addLeftColumn(leftX, topY, colW);
         addRightColumn(rightX, topY, colW);
+        addUpdateAimBox(topY + 135);
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds(this.width / 2 - 50, this.height - 30, 100, 20).build());
@@ -216,6 +217,20 @@ public class AutoClickerConfigScreen extends Screen {
         }
         addRenderableWidget(holdRightBox);
         addHelpIconAfterWidget(holdRightBox, "jmolloy.autoclicker.config.right.hold.tooltip");
+    }
+
+    /** This applies to both buttons, so it goes below the two columns. */
+    private void addUpdateAimBox(int y) {
+        Checkbox updateAimBox = Checkbox.builder(
+                Component.translatable("jmolloy.autoclicker.config.update_aim"),
+                this.font)
+                .pos(0, y)
+                .selected(config.updateAimEveryClick)
+                .onValueChange((cb, value) -> config.updateAimEveryClick = value)
+                .build();
+        updateAimBox.setX((this.width - updateAimBox.getWidth()) / 2);
+        addRenderableWidget(updateAimBox);
+        addHelpIconAfterWidget(updateAimBox, "jmolloy.autoclicker.config.update_aim.tooltip");
     }
 
     private void addHelpIconAfterLabel(int labelX, int labelY, String labelKey, String tooltipKey) {
